@@ -263,7 +263,9 @@ export const Parameter: ParameterFactory = MakeParameterAndPropertyDecorator(
     SetParameterProvider(target, key, param, (context) => {
       switch (source) {
         case "param":
-          return context.routeParameters[name];
+          return Object.hasOwn(context.routeParameters, name)
+            ? context.routeParameters[name]
+            : undefined;
         case "query": {
           const val = context.url.searchParams.get(name);
           return val === null ? undefined : val || true;
