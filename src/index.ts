@@ -1,6 +1,7 @@
 import * as body from "./body";
 import * as routes from "./routes";
 import * as proxies from "./proxies";
+import * as principal from "./principal";
 import * as controller from "./controller";
 import * as httpResult from "./http-result";
 import * as routeRegistry from "./route-registry";
@@ -16,6 +17,7 @@ export type {
   ParameterProvider,
   RequestContext,
 } from "./controller";
+export type { RequestPrincipal } from "./principal";
 export type { HTTPBody } from "./http-result";
 export type { AllowedOrigin, CorsConfig } from "./proxies";
 export type {
@@ -74,4 +76,6 @@ export import SetParameterProvider = parameterDecorators.SetParameterProvider;
 export import AddParameterModifier = parameterDecorators.AddParameterModifier;
 export import StreamBody = body.StreamBody;
 export import IsHTTPResult = httpResult.IsHTTPResult;
+export import getRequestPrincipal = principal.getRequestPrincipal;
+export import runWithRequestPrincipal = principal.runWithRequestPrincipal;
 export type { QueryDecorator, QueryValue } from "./parameter-decorators";

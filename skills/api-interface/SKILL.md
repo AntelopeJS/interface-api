@@ -159,6 +159,11 @@ classes; <name> has no location` when the class is defined.
   the interface functions and consumes the registered route handlers); normal
   application code only consumes the decorators above.
 
+- `getRequestPrincipal()` returns the actor of the request being served from
+  any code below a route (services, observers), and `undefined` outside a
+  request. The implementation sets it with `runWithRequestPrincipal(principal,
+  callback)`; a module calls that only to run work under a known actor.
+
 ## Reference
 
 Deeper reference lives in this package's `docs/` (Introduction, Controllers,
