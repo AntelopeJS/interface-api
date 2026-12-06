@@ -1,5 +1,6 @@
 import assert from "node:assert";
 import { getRequestPrincipal, runWithRequestPrincipal } from "../index";
+import { createRequestContext } from "./request-context";
 
 describe("Request principal", () => {
   it("is undefined outside a request", () => {
@@ -26,5 +27,12 @@ describe("Request principal", () => {
       "a",
       "b",
     ]);
+  });
+
+  it("is an optional field of the request context", () => {
+    const context = createRequestContext();
+    assert.strictEqual(context.principal, undefined);
+    context.principal = { id: "user-1" };
+    assert.strictEqual(context.principal.id, "user-1");
   });
 });
