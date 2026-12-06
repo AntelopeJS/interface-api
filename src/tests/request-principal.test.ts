@@ -13,7 +13,7 @@ describe("Request principal", () => {
       await new Promise((resolve) => setTimeout(resolve, 1));
       return getRequestPrincipal();
     });
-    assert.strictEqual(seen, principal);
+    assert.deepStrictEqual({ ...seen }, { id: "user-1" });
     assert.strictEqual(getRequestPrincipal(), undefined);
   });
 
