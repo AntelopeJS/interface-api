@@ -47,6 +47,9 @@ import {
   GetControllerInstance,
   GetCorsConfig,
   SetCorsConfig,
+  getRequestPrincipal,
+  runWithRequestPrincipal,
+  RequestPrincipal,
 } from "@antelopejs/interface-api";
 ```
 
@@ -158,6 +161,18 @@ classes; <name> has no location` when the class is defined.
 - Providing this interface is the job of an HTTP server module (it implements
   the interface functions and consumes the registered route handlers); normal
   application code only consumes the decorators above.
+
+- `getRequestPrincipal()` returns the actor of the request being served from
+  any code below a route (services, observers), and `undefined` outside a
+  request. The implementation sets it with `runWithRequestPrincipal`; a module
+  calls that only to run work under a known actor.
+- Authenticating code (a prefix handler or a parameter provider) sets
+  `context.principal`; an implementation that supports it (`@antelopejs/api`
+  from the release carrying AntelopeJS/api#199) runs the route under it, so
+  `getRequestPrincipal()` returns it below the route. `RequestPrincipal` has an
+  `id`; widen it by declaration merging of the `RequestPrincipal` interface in
+  `@antelopejs/interface-api`, with optional fields. Example in
+  `docs/3.http-handling.md`.
 
 ## Reference
 

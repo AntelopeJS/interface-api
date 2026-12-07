@@ -5,6 +5,7 @@ import type {
 } from "@antelopejs/interface-core/decorators";
 
 import type { HTTPResult } from "./http-result";
+import type { RequestPrincipal } from "./principal";
 
 export type ControllerClass<T = object> = Class<T> & {
   /**
@@ -77,6 +78,15 @@ export interface RequestContext {
    * Websocket connection (the implementation's `WebsocketConnection`).
    */
   connection?: unknown;
+
+  /**
+   * The actor of the request. The code that authenticates it (a prefix
+   * handler, a parameter provider or a computed controller property) sets it;
+   * an implementation that supports it (api from the release
+   * carrying AntelopeJS/api#199) runs the route's method under it, so
+   * getRequestPrincipal() returns it below the route.
+   */
+  principal?: RequestPrincipal;
 }
 
 /**
