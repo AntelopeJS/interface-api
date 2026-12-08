@@ -1,5 +1,45 @@
 # Changelog
 
+## v0.3.6
+
+[compare changes](https://github.com/AntelopeJS/interface-api/compare/v0.3.5...v0.3.6)
+
+### 🚀 Enhancements
+
+- Promote work/2026-12-06-fix-the-bugs-and-gaps-found-in-the-2026-93556d1c to main ([#162](https://github.com/AntelopeJS/interface-api/pull/162))
+
+### 📦 Build
+
+- **ci:** Adopt tooling-configs 0.10.12 ([#141](https://github.com/AntelopeJS/interface-api/pull/141))
+- **deps:** Move tooling-configs to 0.10.14 ([#146](https://github.com/AntelopeJS/interface-api/pull/146))
+- **deps:** Move tooling-configs to 0.10.15 ([#147](https://github.com/AntelopeJS/interface-api/pull/147))
+- **deps:** Move tooling-configs to 0.10.18 ([#151](https://github.com/AntelopeJS/interface-api/pull/151))
+
+### 🏡 Chore
+
+- **deps:** Update dependency @antelopejs/api to v1.7.9 ([#135](https://github.com/AntelopeJS/interface-api/pull/135))
+- **deps:** Update dependency @antelopejs/core to v1.24.8 ([#136](https://github.com/AntelopeJS/interface-api/pull/136))
+- Adopt tooling-configs 0.10.7 and fix the IsHTTPResult brand lookup ([#137](https://github.com/AntelopeJS/interface-api/pull/137))
+- **deps:** Update dependency eslint-plugin-perfectionist to v5.14.0 ([#138](https://github.com/AntelopeJS/interface-api/pull/138))
+- **deps:** Update dependency knip to v6.48.0 ([#139](https://github.com/AntelopeJS/interface-api/pull/139))
+- **deps:** Update oxfmt to 0.80 and oxlint to 1.95 ([#140](https://github.com/AntelopeJS/interface-api/pull/140))
+- **deps:** Update antelopejs packages ([#142](https://github.com/AntelopeJS/interface-api/pull/142))
+- **deps:** Update non-major dependencies ([#144](https://github.com/AntelopeJS/interface-api/pull/144))
+- **deps:** Update dependency release-it to v21 ([#145](https://github.com/AntelopeJS/interface-api/pull/145))
+- **deps:** Update dependency @antelopejs/core to v1.24.12 ([#148](https://github.com/AntelopeJS/interface-api/pull/148))
+- **deps:** Update dependency @antelopejs/tooling-configs to v0.10.16 ([#143](https://github.com/AntelopeJS/interface-api/pull/143))
+- **deps:** Update dependency @types/node to ^22.20.7 ([#150](https://github.com/AntelopeJS/interface-api/pull/150))
+- **deps:** Update antelopejs packages ([#152](https://github.com/AntelopeJS/interface-api/pull/152))
+- **deps:** Update dependency sinon to v22 ([#153](https://github.com/AntelopeJS/interface-api/pull/153))
+- **deps:** Update antelopejs packages ([#154](https://github.com/AntelopeJS/interface-api/pull/154))
+- **deps:** Update dependency @antelopejs/tooling-configs to v0.10.19 ([#155](https://github.com/AntelopeJS/interface-api/pull/155))
+- **deps:** Update antelopejs tooling configs ([#156](https://github.com/AntelopeJS/interface-api/pull/156))
+- **deps:** Update non-major dependencies ([#161](https://github.com/AntelopeJS/interface-api/pull/161))
+
+### ❤️ Contributors
+
+- Antony Rizzitelli
+
 ## v0.3.5
 
 [compare changes](https://github.com/AntelopeJS/interface-api/compare/v0.3.4...v0.3.5)
