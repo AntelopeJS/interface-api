@@ -1,7 +1,27 @@
-import { MakeMethodDecorator } from "@antelopejs/interface-core/decorators";
+import {
+  MakeMethodDecorator,
+  type MethodDecorator,
+} from "@antelopejs/interface-core/decorators";
 
 import { ProcessCallback } from "./routes";
 import type { HandlerPriority, RouteHandlerMode } from "./route-registry";
+
+/**
+ * Location of a prefix, postfix or monitor handler, relative to the controller.
+ *
+ * `""` is the controller's own location: the handler matches it and every route
+ * below it. A location containing `*` is rejected, because `*` is a literal
+ * segment, not a wildcard.
+ */
+export type HandlerLocation<L extends string> = L extends `${string}*${string}`
+  ? never
+  : L;
+
+type HandlerDecorator = <L extends string>(
+  method: string,
+  location: HandlerLocation<L>,
+  priority?: HandlerPriority,
+) => MethodDecorator;
 
 /**
  * Generic endpoint (route) decorator.
@@ -148,12 +168,12 @@ export const Put = MakeMethodDecorator(
  * or other operations that should happen before the main handler is called.
  *
  * @param method HTTP method
- * @param location Endpoint location
+ * @param location Location relative to the controller, `""` for the controller's own; see {@link HandlerLocation}
  * @param priority Handler priority
  *
  * Example:
  * ```ts
- * @Prefix('*', '')
+ * @Prefix('get', '')
  * authenticateUser(@Parameter('Authorization', 'header') auth: string) {
  *   if (!auth || !auth.startsWith('Bearer ')) {
  *     return new HTTPResult(401, { error: 'Authentication required' });
@@ -162,12 +182,12 @@ export const Put = MakeMethodDecorator(
  * }
  * ```
  */
-export const Prefix = MakeMethodDecorator(
+export const Prefix: HandlerDecorator = MakeMethodDecorator(
   (
     target,
     key,
     descriptor,
-    ...route: [method: string, location?: string, priority?: HandlerPriority]
+    ...route: [method: string, location: string, priority?: HandlerPriority]
   ) => {
     ProcessCallback(target, key, descriptor, "prefix", ...route);
   },
@@ -181,7 +201,7 @@ export const Prefix = MakeMethodDecorator(
  * or performing any operations that should happen after the main handler has completed.
  *
  * @param method HTTP method
- * @param location Endpoint location
+ * @param location Location relative to the controller, `""` for the controller's own; see {@link HandlerLocation}
  * @param priority Handler priority
  *
  * Example:
@@ -193,12 +213,12 @@ export const Prefix = MakeMethodDecorator(
  * }
  * ```
  */
-export const Postfix = MakeMethodDecorator(
+export const Postfix: HandlerDecorator = MakeMethodDecorator(
   (
     target,
     key,
     descriptor,
-    ...route: [method: string, location?: string, priority?: HandlerPriority]
+    ...route: [method: string, location: string, priority?: HandlerPriority]
   ) => {
     ProcessCallback(target, key, descriptor, "postfix", ...route);
   },
@@ -211,7 +231,7 @@ export const Postfix = MakeMethodDecorator(
  * Monitor handlers are observation-only: their return value is ignored.
  *
  * @param method HTTP method
- * @param location Endpoint location
+ * @param location Location relative to the controller, `""` for the controller's own; see {@link HandlerLocation}
  * @param priority Handler priority
  *
  * Example:
@@ -224,12 +244,12 @@ export const Postfix = MakeMethodDecorator(
  * }
  * ```
  */
-export const Monitor = MakeMethodDecorator(
+export const Monitor: HandlerDecorator = MakeMethodDecorator(
   (
     target,
     key,
     descriptor,
-    ...route: [method: string, location?: string, priority?: HandlerPriority]
+    ...route: [method: string, location: string, priority?: HandlerPriority]
   ) => {
     ProcessCallback(target, key, descriptor, "monitor", ...route);
   },

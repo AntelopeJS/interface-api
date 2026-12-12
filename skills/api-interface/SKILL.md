@@ -116,10 +116,11 @@ classes; <name> has no location` when the class is defined.
   `@WriteStream()`, `@Get()`. A bare `@JSONBody` compiles but silently injects
   nothing (the parameter is `undefined` at runtime).
 - Argument order differs: `@Get/@Post/@Put/@Delete(location?, mode?)` take the
-  location first, but `@Prefix/@Postfix/@Monitor(method, location?, priority?)`
-  take the HTTP method first. They match their location and every route below
-  it, so `""` as location covers all routes of the controller; `"*"` is a
-  literal segment, not a wildcard.
+  location first, but `@Prefix/@Postfix/@Monitor(method, location, priority?)`
+  take the HTTP method first, and the location is required. They match their
+  location and every route below it, so `""` as location covers all routes of
+  the controller; a location containing `*` fails to typecheck (`*` is a
+  literal segment, not a wildcard).
 - `@Get()` with no location uses the method name as the path segment.
 - Prefix handlers run before the main handler (auth/validation); if a prefix
   handler returns a value, that value becomes the response and the main

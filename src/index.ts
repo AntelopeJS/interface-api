@@ -19,6 +19,7 @@ export type {
 } from "./controller";
 export type { RequestPrincipal } from "./principal";
 export type { HTTPBody } from "./http-result";
+export type { HandlerLocation } from "./route-decorators";
 export type { AllowedOrigin, CorsConfig } from "./proxies";
 export type {
   RegisteredRouteHandler,
