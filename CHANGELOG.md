@@ -1,5 +1,27 @@
 # Changelog
 
+## v0.4.0
+
+[compare changes](https://github.com/AntelopeJS/interface-api/compare/v0.3.6...v0.4.0)
+
+### 🚀 Enhancements
+
+- Require a location on Prefix, Postfix and Monitor ([#166](https://github.com/AntelopeJS/interface-api/pull/166))
+
+### 🏡 Chore
+
+- **deps:** Update antelopejs packages ([#163](https://github.com/AntelopeJS/interface-api/pull/163))
+- **deps:** Update dependency @antelopejs/tooling-configs to ~0.11.0 ([#164](https://github.com/AntelopeJS/interface-api/pull/164))
+- **deps:** Update dependency @antelopejs/tooling-configs to v0.11.8 ([#167](https://github.com/AntelopeJS/interface-api/pull/167))
+
+#### ⚠️ Breaking Changes
+
+- Require a location on Prefix, Postfix and Monitor ([#166](https://github.com/AntelopeJS/interface-api/pull/166))
+
+### ❤️ Contributors
+
+- Antony Rizzitelli
+
 ## v0.3.6
 
 [compare changes](https://github.com/AntelopeJS/interface-api/compare/v0.3.5...v0.3.6)
