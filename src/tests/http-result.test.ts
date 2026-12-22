@@ -2,7 +2,11 @@ import assert from "node:assert";
 import sinon from "sinon";
 import { createServer, ServerResponse } from "node:http";
 
-import { HTTPResult as LocalHTTPResult, IsHTTPResult } from "../index";
+import {
+  type HTTPBody,
+  HTTPResult as LocalHTTPResult,
+  IsHTTPResult,
+} from "../index";
 import { isString } from "../guards";
 import { createRequest } from "./request-context";
 
@@ -126,6 +130,88 @@ describe("HTTPResult response contract", () => {
     assert.equal(captured.response.statusCode, 200);
     assert.equal(captured.end.firstCall.args[0], "");
     assert.equal(captured.response.writableEnded, true);
+  });
+});
+
+function datedRows(...rows: HTTPBody[]): HTTPBody[] {
+  const dated = Array.from({ length: 50 }, (_, day) => ({
+    at: new Date(day * 86_400_000),
+  }));
+  return [...dated, ...rows];
+}
+
+function textOf(body: HTTPBody): string {
+  return new LocalHTTPResult(200, body).getBody();
+}
+
+describe("HTTPResult rows with dates", () => {
+  it("Writes every date as JSON.stringify does", () => {
+    const dates = [
+      0,
+      -1,
+      951782400000,
+      253402300799999,
+      253402300800000,
+      -30610224000001,
+      -62167219200001,
+      8.64e15,
+      Number.NaN,
+    ].map((time) => new Date(time));
+    const protoKey: HTTPBody = Object.defineProperty({}, "__proto__", {
+      value: new Date(1),
+      enumerable: true,
+    });
+    const body = datedRows({ dates, missing: undefined }, protoKey);
+
+    assert.equal(textOf(body), JSON.stringify(body));
+  });
+
+  it("Writes a date through its own toJSON", () => {
+    const own = Object.assign(new Date(0), { toJSON: () => "own" });
+
+    assert(textOf(datedRows(own)).endsWith(',"own"]'));
+  });
+
+  it("Writes dates through a replaced Date.prototype.toJSON", () => {
+    const toJSON = sinon.stub(Date.prototype, "toJSON").returns("replaced");
+    try {
+      assert(textOf(datedRows()).startsWith('[{"at":"replaced"}'));
+    } finally {
+      toJSON.restore();
+    }
+  });
+
+  it("Keeps the dates of the caller's rows", () => {
+    const row = { at: new Date(0) };
+
+    textOf(datedRows(row));
+
+    assert(row.at instanceof Date, "The row still holds its Date");
+  });
+
+  it("Runs a getter once, also after a date", () => {
+    let reads = 0;
+    const row = {
+      at: new Date(0),
+      get read() {
+        reads += 1;
+        return reads;
+      },
+    };
+
+    const text = textOf(datedRows(row));
+
+    assert(text.endsWith('{"at":"1970-01-01T00:00:00.000Z","read":1}]'), text);
+  });
+
+  it("Throws the error of JSON.stringify on a cycle", () => {
+    const rows = datedRows();
+    rows.push({ rows });
+
+    assert.throws(() => textOf(rows), {
+      name: "TypeError",
+      message: /^Converting circular structure to JSON/,
+    });
   });
 });
 

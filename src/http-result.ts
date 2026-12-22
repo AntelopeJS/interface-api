@@ -3,6 +3,7 @@ import type { OutgoingHttpHeaders, ServerResponse } from "node:http";
 import { Logging } from "@antelopejs/interface-core/logging";
 
 import { isString } from "./guards";
+import { writeDates } from "./json-dates";
 
 const SERVER_ERROR_BODY_LOG_LIMIT = 2048;
 
@@ -123,7 +124,7 @@ export class HTTPResult {
       this.body = isString(body) ? body : "";
       this.contentType = type ?? "text/plain";
     } else {
-      this.body = JSON.stringify(body);
+      this.body = JSON.stringify(writeDates(body));
       this.contentType = type ?? "application/json";
     }
   }
