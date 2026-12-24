@@ -6,6 +6,7 @@ import type {
 
 import type { HTTPResult } from "./http-result";
 import type { RequestPrincipal } from "./principal";
+import type { RegisteredRouteHandler } from "./route-registry";
 
 export type ControllerClass<T = object> = Class<T> & {
   /**
@@ -56,6 +57,16 @@ export interface RequestContext {
    * Request parameters extracted from the URL.
    */
   routeParameters: Record<string, string>;
+
+  /**
+   * The route that the request matched, in `handler` or `websocket` mode, with
+   * the ID and handler that `getRegisteredRouteHandlers()` lists. An
+   * implementation that supports it sets it before the first prefix handler
+   * runs, so a monitor also reads it when a prefix answered or a handler threw.
+   * A HEAD request that a GET route answers has that GET route. It is undefined
+   * when no route matches, or when the implementation does not support it.
+   */
+  matchedRoute?: RegisteredRouteHandler;
 
   /**
    * Raw request body: the pending read that `ReadBody` stores here on

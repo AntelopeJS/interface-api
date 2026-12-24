@@ -204,6 +204,19 @@ describe("getRegisteredRouteHandlers", () => {
     UnregisterRoute(Number(registered.id));
   });
 
+  it("returns entries that a request context names as its matched route", () => {
+    const id = register(handlerAt("/handlers/matched")).toString();
+    const context = createRequestContext();
+    assert.strictEqual(context.matchedRoute, undefined);
+
+    context.matchedRoute = getRegisteredRouteHandlers().find(
+      (registered) => registered.id === id,
+    );
+
+    assert.equal(context.matchedRoute?.id, id);
+    assert.equal(context.matchedRoute?.handler.location, "/handlers/matched");
+  });
+
   it("excludes explicitly unregistered routes", () => {
     const id = register(handlerAt("/handlers/unregister"));
 
