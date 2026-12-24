@@ -122,6 +122,21 @@ export type ParameterModifier<Next = unknown> = (
 ) => Next;
 
 /**
+ * What a parameter provider reads from the request, or the content type of the
+ * response stream it opens. A provider is an opaque function, so a tool that
+ * describes the routes, such as an OpenAPI generator, reads this instead. No
+ * request handling depends on it.
+ */
+export type ParameterSource =
+  | {
+      readonly in: "param" | "query" | "header";
+      readonly name: string;
+      /** Whether the provider reads every value of that name, as an array. */
+      readonly multiple?: boolean;
+    }
+  | { readonly in: "body" | "response"; readonly contentType: string };
+
+/**
  * Combination of a parameter provider and zero or more parameter modifiers.
  */
 export interface ComputedParameter {
@@ -130,6 +145,11 @@ export interface ComputedParameter {
    * subtype is stored here after `ControllerMeta.setProvider` widens it.
    */
   provider?: ParameterProvider;
+  /**
+   * What the provider reads; undefined when the decorator that set the
+   * provider declares nothing.
+   */
+  source?: ParameterSource;
   modifiers: ParameterModifier[];
 }
 
@@ -244,16 +264,20 @@ export class ControllerMeta {
    * @param key Handler key or Property key
    * @param param If used on a handler, parameter index
    * @param provider Parameter provider
+   * @param source What the provider reads; it replaces the source of the
+   * provider set before, even when omitted
    * @template Context Request context the provider reads
    */
   setProvider<Context extends RequestContext = RequestContext>(
     key: PropertyKey,
     param: number | undefined,
     provider: ParameterProvider<unknown, Context>,
+    source?: ParameterSource,
   ) {
+    const computed = this.getComputedParameter(key, param);
     // SAFETY: Context names the slots that the caller's controller decorator or prefix handler sets on the request before this provider runs, and computeParameter passes that same request object, so the provider receives the Context it declared.
-    this.getComputedParameter(key, param).provider =
-      provider as ParameterProvider;
+    computed.provider = provider as ParameterProvider;
+    computed.source = source;
   }
 
   /**
