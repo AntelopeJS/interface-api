@@ -1,5 +1,31 @@
 # Changelog
 
+## v0.4.1
+
+[compare changes](https://github.com/AntelopeJS/interface-api/compare/v0.4.0...v0.4.1)
+
+### 🚀 Enhancements
+
+- **context:** Name the matched route on RequestContext ([#179](https://github.com/AntelopeJS/interface-api/pull/179))
+
+### 🏡 Chore
+
+- **deps:** Update antelopejs packages ([#168](https://github.com/AntelopeJS/interface-api/pull/168))
+- **deps:** Update dependency @antelopejs/tooling-configs to v0.11.9 ([#170](https://github.com/AntelopeJS/interface-api/pull/170))
+- **deps:** Update dependency @antelopejs/interface-core to v0.5.5 ([#169](https://github.com/AntelopeJS/interface-api/pull/169))
+- **deps:** Update dependency @antelopejs/tooling-configs to v0.11.10 ([#171](https://github.com/AntelopeJS/interface-api/pull/171))
+- **deps:** Update dependency @antelopejs/api to v1.8.1 ([#172](https://github.com/AntelopeJS/interface-api/pull/172))
+- **deps:** Update dependency @types/node to ^22.20.8 ([#173](https://github.com/AntelopeJS/interface-api/pull/173))
+- **deps:** Update pnpm to v10.34.10 ([#174](https://github.com/AntelopeJS/interface-api/pull/174))
+- **deps:** Update non-major dependencies ([#175](https://github.com/AntelopeJS/interface-api/pull/175))
+- **deps:** Update dependency @antelopejs/tooling-configs to v0.11.12 ([#176](https://github.com/AntelopeJS/interface-api/pull/176))
+- **deps:** Update antelopejs packages ([#178](https://github.com/AntelopeJS/interface-api/pull/178))
+- **deps:** Update antelopejs packages ([#181](https://github.com/AntelopeJS/interface-api/pull/181))
+
+### ❤️ Contributors
+
+- Antony Rizzitelli
+
 ## v0.4.0
 
 [compare changes](https://github.com/AntelopeJS/interface-api/compare/v0.3.6...v0.4.0)
