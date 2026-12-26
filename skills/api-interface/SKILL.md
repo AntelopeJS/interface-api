@@ -127,7 +127,10 @@ classes; <name> has no location` when the class is defined.
   handler is skipped. Postfix handlers run after and can modify the response
   via `@Result()`; if a postfix handler returns a value, subsequent postfix
   handlers are skipped. Monitor handlers run after processing regardless of
-  success and their return value is ignored.
+  success and their return value is ignored. `context.matchedRoute` gives them
+  the `id` and `handler` of the route the request matched, also when a prefix
+  answered or the route threw; it is `undefined` when no route matches or when
+  the implementation does not set it.
 - `HandlerPriority` orders competing prefix/postfix/monitor handlers; lower
   values run first (`HIGHEST = 0`).
 - `@Parameter(name, source)` defaults to `source: "param"` (route params like
