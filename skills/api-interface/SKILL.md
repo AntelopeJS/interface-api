@@ -157,6 +157,10 @@ classes; <name> has no location` when the class is defined.
   (a `RequestContext` subtype holding a slot a controller decorator or prefix
   handler sets; `SetParameterProvider` infers it, nothing checks the route
   sets it);
+  the optional last argument of `SetParameterProvider` is a `ParameterSource`
+  (`{ in: "header", name }`, `{ in: "body", contentType }`) that says what the
+  provider reads: pass it so tools that describe the routes see the parameter,
+  the built-in decorators already do;
   `context.body` is the `Promise<Buffer>` that `ReadBody` caches, undefined
   until a handler reads the body.
 - Providing this interface is the job of an HTTP server module (it implements
