@@ -1,10 +1,12 @@
 import assert from "node:assert";
+import { once } from "node:events";
 import { type IncomingMessage } from "node:http";
 
 import {
   DEFAULT_REQUEST_BODY_LIMIT,
   HTTPResult as LocalHTTPResult,
   ReadBody,
+  StreamBody,
 } from "../index";
 import { createBodyTestContext } from "./request-context";
 
@@ -110,5 +112,36 @@ describe("ReadBody limits", () => {
     test.request.push(null);
     assert.equal((await body).toString(), "12345");
     assertBodyListenersRemoved(test.request);
+  });
+});
+
+describe("ReadBody on a request that cannot be read", () => {
+  it("Rejects when the client left before the read", async () => {
+    const test = createBodyTestContext(10);
+    test.request.push("abc");
+    test.request.destroy();
+    await once(test.request, "close");
+
+    await assert.rejects(ReadBody(test.context), /closed before its body/);
+    assertBodyListenersRemoved(test.request);
+  });
+
+  it("Rejects when the request closes without an error during the read", async () => {
+    const test = createBodyTestContext(10);
+    const body = ReadBody(test.context);
+    test.request.push("abc");
+    setImmediate(() => test.request.destroy());
+
+    await assert.rejects(body, /closed before its body/);
+    assertBodyListenersRemoved(test.request);
+  });
+
+  it("Rejects a body that StreamBody already read", async () => {
+    const test = createBodyTestContext();
+    test.request.push("abc");
+    test.request.push(null);
+    for await (const chunk of StreamBody(test.context)) assert(chunk);
+
+    await assert.rejects(ReadBody(test.context), /already read/);
   });
 });
