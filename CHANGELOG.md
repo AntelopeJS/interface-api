@@ -1,5 +1,17 @@
 # Changelog
 
+## v0.4.2
+
+[compare changes](https://github.com/AntelopeJS/interface-api/compare/v0.4.1...v0.4.2)
+
+### 🚀 Enhancements
+
+- **parameters:** Declare what each parameter provider reads ([#182](https://github.com/AntelopeJS/interface-api/pull/182))
+
+### ❤️ Contributors
+
+- Antony Rizzitelli
+
 ## v0.4.1
 
 [compare changes](https://github.com/AntelopeJS/interface-api/compare/v0.4.0...v0.4.1)

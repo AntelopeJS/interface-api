@@ -13,6 +13,7 @@ import {
   ControllerMeta,
   type ParameterModifier,
   type ParameterProvider,
+  type ParameterSource,
   type RequestContext,
 } from "./controller";
 
@@ -24,6 +25,9 @@ import {
  * @param key Handler key or Property key
  * @param index If used on a handler, parameter index
  * @param provider ParameterProvider
+ * @param source What the provider reads, for the tools that describe the
+ * routes; omit it when the provider reads none of the {@link ParameterSource}
+ * places
  * @template Context Request context the provider reads, when a controller
  * decorator sets its own slot on the request
  *
@@ -48,11 +52,13 @@ export function SetParameterProvider<
   key: PropertyKey,
   index: number | undefined,
   provider: ParameterProvider<unknown, Context>,
+  source?: ParameterSource,
 ) {
   GetMetadata(target.constructor, ControllerMeta).setProvider(
     key,
     index,
     provider,
+    source,
   );
 }
 
@@ -91,6 +97,10 @@ export function AddParameterModifier(
   );
 }
 
+const ANY_CONTENT_TYPE = "*/*";
+
+const DEFAULT_STREAM_CONTENT_TYPE = "text/plain";
+
 /**
  * Parameter Provider: Request Body.
  *
@@ -111,8 +121,12 @@ export function AddParameterModifier(
  */
 export const RawBody = MakeParameterAndPropertyDecorator(
   (target, key, param, limit: number = DEFAULT_REQUEST_BODY_LIMIT) =>
-    SetParameterProvider(target, key, param, (context) =>
-      ReadBody(context, limit),
+    SetParameterProvider(
+      target,
+      key,
+      param,
+      (context) => ReadBody(context, limit),
+      { in: "body", contentType: ANY_CONTENT_TYPE },
     ),
 );
 
@@ -137,17 +151,22 @@ export const RawBody = MakeParameterAndPropertyDecorator(
  */
 export const JSONBody = MakeParameterAndPropertyDecorator(
   (target, key, index, limit: number = DEFAULT_REQUEST_BODY_LIMIT) => {
-    SetParameterProvider(target, key, index, (ctx: RequestContext) =>
-      ReadBody(ctx, limit).then((body: Awaited<RequestContext["body"]>) => {
-        if (!body || (body instanceof Buffer && body.length === 0)) {
-          return undefined;
-        }
-        if (isString(body) || body instanceof Buffer) {
-          const parsed: unknown = JSON.parse(body.toString());
-          return parsed;
-        }
-        throw new Error("Unable to parse JSON: Invalid body type");
-      }),
+    SetParameterProvider(
+      target,
+      key,
+      index,
+      (ctx: RequestContext) =>
+        ReadBody(ctx, limit).then((body: Awaited<RequestContext["body"]>) => {
+          if (!body || (body instanceof Buffer && body.length === 0)) {
+            return undefined;
+          }
+          if (isString(body) || body instanceof Buffer) {
+            const parsed: unknown = JSON.parse(body.toString());
+            return parsed;
+          }
+          throw new Error("Unable to parse JSON: Invalid body type");
+        }),
+      { in: "body", contentType: "application/json" },
     );
   },
 );
@@ -170,7 +189,10 @@ export const JSONBody = MakeParameterAndPropertyDecorator(
  */
 export const BodyStream = MakeParameterAndPropertyDecorator(
   (target, key, param) =>
-    SetParameterProvider(target, key, param, (context) => StreamBody(context)),
+    SetParameterProvider(target, key, param, (context) => StreamBody(context), {
+      in: "body",
+      contentType: ANY_CONTENT_TYPE,
+    }),
 );
 
 /** What `@Parameter(name, "query")` provides: the first value, `true` for `?name` and `?name=`, `undefined` when absent. */
@@ -260,22 +282,28 @@ export const Parameter: ParameterFactory = MakeParameterAndPropertyDecorator(
     name: string,
     source: "param" | "query" | "header" = "param",
   ) => {
-    SetParameterProvider(target, key, param, (context) => {
-      switch (source) {
-        case "param":
-          return Object.hasOwn(context.routeParameters, name)
-            ? context.routeParameters[name]
-            : undefined;
-        case "query": {
-          const val = context.url.searchParams.get(name);
-          return val === null ? undefined : val || true;
+    SetParameterProvider(
+      target,
+      key,
+      param,
+      (context) => {
+        switch (source) {
+          case "param":
+            return Object.hasOwn(context.routeParameters, name)
+              ? context.routeParameters[name]
+              : undefined;
+          case "query": {
+            const val = context.url.searchParams.get(name);
+            return val === null ? undefined : val || true;
+          }
+          case "header": {
+            const val2 = context.rawRequest.headers[name.toLowerCase()];
+            return Array.isArray(val2) ? val2[0] : val2;
+          }
         }
-        case "header": {
-          const val2 = context.rawRequest.headers[name.toLowerCase()];
-          return Array.isArray(val2) ? val2[0] : val2;
-        }
-      }
-    });
+      },
+      { in: source, name },
+    );
   },
 );
 
@@ -342,8 +370,12 @@ export const Result = MakeParameterDecorator((target, key, param) =>
  */
 export const WriteStream = MakeParameterDecorator(
   (target, key, param, type?: string) =>
-    SetParameterProvider(target, key, param, (context) =>
-      context.response.getWriteStream(type),
+    SetParameterProvider(
+      target,
+      key,
+      param,
+      (context) => context.response.getWriteStream(type),
+      { in: "response", contentType: type ?? DEFAULT_STREAM_CONTENT_TYPE },
     ),
 );
 
@@ -449,15 +481,21 @@ export const Connection = MakeParameterAndPropertyDecorator(
  */
 export const MultiParameter = MakeParameterAndPropertyDecorator(
   (target, key, param, name: string, source: "query" | "header" = "query") => {
-    SetParameterProvider(target, key, param, (context) => {
-      switch (source) {
-        case "query":
-          return context.url.searchParams.getAll(name);
-        case "header": {
-          const val = context.rawRequest.headers[name.toLowerCase()];
-          return Array.isArray(val) ? val : val ? [val] : [];
+    SetParameterProvider(
+      target,
+      key,
+      param,
+      (context) => {
+        switch (source) {
+          case "query":
+            return context.url.searchParams.getAll(name);
+          case "header": {
+            const val = context.rawRequest.headers[name.toLowerCase()];
+            return Array.isArray(val) ? val : val ? [val] : [];
+          }
         }
-      }
-    });
+      },
+      { in: source, name, multiple: true },
+    );
   },
 );
