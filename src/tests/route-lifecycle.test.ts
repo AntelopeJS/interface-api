@@ -1,6 +1,7 @@
 import assert from "node:assert";
 
 import {
+  computeParameter,
   type ComputedParameter,
   Controller,
   Get,
@@ -11,6 +12,7 @@ import {
   RegisterRoute,
   type RouteHandler,
   routesProxy,
+  Transform,
   UnregisterRoute,
 } from "../index";
 import { createRequestContext } from "./request-context";
@@ -358,5 +360,63 @@ describe("Controller inheritance", () => {
         UnregisterRoute(Number(id));
       }
     }
+  });
+});
+
+describe("Inherited parameter modifiers", () => {
+  it("drops the parent's modifiers where a child sets its own provider", async () => {
+    const mark = (name: string) =>
+      Transform((_context, value) => `${name}(${String(value)})`);
+    class ParentController extends Controller("/lifecycle/modifiers") {
+      @Parameter("parent", "query")
+      @mark("parent")
+      origin?: string | true;
+
+      @Get("same")
+      same(
+        @Parameter("parent", "query") @mark("parent") replaced?: string | true,
+        @Parameter("parent", "query") @mark("parent") extended?: string | true,
+      ) {
+        return [replaced, extended];
+      }
+    }
+    class ChildController extends ParentController.extend("child") {
+      @Parameter("child", "query")
+      override origin?: string | true = undefined;
+
+      @Get("same")
+      override same(
+        @Parameter("child", "query") @mark("child") replaced?: string | true,
+        @mark("child") extended?: string | true,
+      ) {
+        return [replaced, extended];
+      }
+    }
+    const context = createRequestContext();
+    context.url = new URL("http://127.0.0.1:5010/?parent=P&child=C");
+    const valuesOf = (controller: typeof ParentController) => {
+      const registered = getRegisteredRouteHandlers().find(
+        ({ handler }) => handler.controller === controller,
+      );
+      assert(registered);
+      UnregisterRoute(Number(registered.id));
+      const { parameters, properties } = registered.handler;
+      return Promise.all(
+        [...parameters, properties.origin ?? null].map((parameter) =>
+          computeParameter(context, parameter, new controller()),
+        ),
+      );
+    };
+
+    assert.deepEqual(await valuesOf(ChildController), [
+      "child(C)",
+      "child(parent(P))",
+      "C",
+    ]);
+    assert.deepEqual(await valuesOf(ParentController), [
+      "parent(P)",
+      "parent(P)",
+      "parent(P)",
+    ]);
   });
 });

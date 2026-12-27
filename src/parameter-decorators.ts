@@ -113,7 +113,7 @@ const DEFAULT_STREAM_CONTENT_TYPE = "text/plain";
  * Example:
  * ```ts
  * @Post()
- * async uploadFile(@RawBody body: Buffer) {
+ * async uploadFile(@RawBody() body: Buffer) {
  *   // Process the raw request body
  *   return new HTTPResult(200, { success: true });
  * }
@@ -142,7 +142,7 @@ export const RawBody = MakeParameterAndPropertyDecorator(
  * Example:
  * ```ts
  * @Post()
- * async createUser(@JSONBody body: { name: string; email: string }) {
+ * async createUser(@JSONBody() body: { name: string; email: string }) {
  *   // body is already parsed as a JavaScript object
  *   const user = await saveUser(body);
  *   return new HTTPResult(201, user);
@@ -319,7 +319,7 @@ export const Parameter: ParameterFactory = MakeParameterAndPropertyDecorator(
  * Example:
  * ```ts
  * @Get()
- * handleRequest(@Context ctx: RequestContext) {
+ * handleRequest(@Context() ctx: RequestContext) {
  *   const clientIP = ctx.rawRequest.socket.remoteAddress;
  *   const requestUrl = ctx.url.toString();
  *
@@ -357,11 +357,11 @@ export const Result = MakeParameterDecorator((target, key, param) =>
  * @Get('stream')
  * streamData(@WriteStream('application/octet-stream') stream: PassThrough) {
  *   // Write data to the stream over time
- *   streamData.write('Chunk 1');
+ *   stream.write('Chunk 1');
  *
  *   setTimeout(() => {
- *     streamData.write('Chunk 2');
- *     streamData.end(); // Close the stream when done
+ *     stream.write('Chunk 2');
+ *     stream.end(); // Close the stream when done
  *   }, 1000);
  *
  *   // No return value needed when using streams
@@ -434,7 +434,7 @@ export function connectionProvider(context: RequestContext) {
  * Example:
  * ```ts
  * @WebsocketHandler('chat')
- * handleChatConnection(@Connection connection: WebSocketConnection) {
+ * handleChatConnection(@Connection() connection: WebSocketConnection) {
  *   connection.on('message', (data) => {
  *     // Handle incoming message
  *     connection.send('Received your message: ' + data);

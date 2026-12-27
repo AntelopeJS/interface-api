@@ -187,6 +187,8 @@ export async function computeParameter(
   return val;
 }
 
+const inheritedModifierCounts = new WeakMap<ComputedParameter, number>();
+
 /**
  * Metadata Class containing the Controller information.
  */
@@ -270,7 +272,8 @@ export class ControllerMeta {
   }
 
   /**
-   * Sets the parameter provider of the ComputedParameter on the given key
+   * Sets the parameter provider of the ComputedParameter on the given key, and
+   * drops the modifiers that the key inherited from a parent controller
    *
    * @param key Handler key or Property key
    * @param param If used on a handler, parameter index
@@ -286,6 +289,8 @@ export class ControllerMeta {
     source?: ParameterSource,
   ) {
     const computed = this.getComputedParameter(key, param);
+    computed.modifiers.splice(0, inheritedModifierCounts.get(computed) ?? 0);
+    inheritedModifierCounts.delete(computed);
     // SAFETY: Context names the slots that the caller's controller decorator or prefix handler sets on the request before this provider runs, and computeParameter passes that same request object, so the provider receives the Context it declared.
     computed.provider = provider as ParameterProvider;
     computed.source = source;
@@ -360,7 +365,9 @@ function mapRecord<V>(record: Record<PropertyKey, V>, map: (value: V) => V) {
 }
 
 function copyParameter(param: ComputedParameter): ComputedParameter {
-  return { ...param, modifiers: [...param.modifiers] };
+  const copy = { ...param, modifiers: [...param.modifiers] };
+  inheritedModifierCounts.set(copy, copy.modifiers.length);
+  return copy;
 }
 
 function hasLocation<O extends object>(
