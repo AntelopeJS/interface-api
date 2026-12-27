@@ -80,3 +80,4 @@ export import IsHTTPResult = httpResult.IsHTTPResult;
 export import getRequestPrincipal = principal.getRequestPrincipal;
 export import runWithRequestPrincipal = principal.runWithRequestPrincipal;
 export type { QueryDecorator, QueryValue } from "./parameter-decorators";
+export type { ParameterSource } from "./controller";
