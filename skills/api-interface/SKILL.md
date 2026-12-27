@@ -123,9 +123,9 @@ classes; <name> has no location` when the class is defined.
   literal segment, not a wildcard).
 - `@Get()` with no location uses the method name as the path segment.
 - Prefix handlers run before the main handler (auth/validation); if a prefix
-  handler returns a value, that value becomes the response and the main
-  handler is skipped. Postfix handlers run after and can modify the response
-  via `@Result()`; if a postfix handler returns a value, subsequent postfix
+  handler returns a truthy value, that value becomes the response and the main
+  handler is skipped. `false`, `0` or `""` lets the main handler run. Postfix handlers run after and can modify the response
+  via `@Result()`; if a postfix handler returns a truthy value, subsequent postfix
   handlers are skipped. Monitor handlers run after processing regardless of
   success and their return value is ignored. `context.matchedRoute` gives them
   the `id` and `handler` of the route the request matched, also when a prefix

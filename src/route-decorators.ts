@@ -92,7 +92,7 @@ export const Delete = MakeMethodDecorator(
  * Example:
  * ```ts
  * // Handles GET requests at /api/users
- * @Get('users)
+ * @Get('users')
  * getUsers() {
  *   return new HTTPResult(200, { users: [...] });
  * }
@@ -122,7 +122,7 @@ export const Get = MakeMethodDecorator(
  * Example:
  * ```ts
  * @Post('users')
- * createUser(@JsonBody body: { name: string, email: string }) {
+ * createUser(@JSONBody() body: { name: string, email: string }) {
  *   const newUser = createUserInDatabase(body);
  *   return new HTTPResult(201, { id: newUser.id, ...body });
  * }
@@ -155,7 +155,7 @@ export const Post = MakeMethodDecorator(
  * @Put('products/:id')
  * updateProduct(
  *   @Parameter('id') id: string,
- *   @JsonBody product: { name: string, price: number }
+ *   @JSONBody() product: { name: string, price: number }
  * ) {
  *   const updated = updateProductById(id, product);
  *   return new HTTPResult(200, updated);
@@ -221,7 +221,7 @@ export const Prefix: HandlerDecorator = MakeMethodDecorator(
  * Example:
  * ```ts
  * @Postfix('get', '')
- * addHeaders(@Result response: HTTPResult) {
+ * addHeaders(@Result() response: HTTPResult) {
  *   response.addHeader('X-API-Version', '1.0');
  *   response.addHeader('X-Response-Time', getResponseTime());
  * }
@@ -277,7 +277,7 @@ export const Monitor: HandlerDecorator = MakeMethodDecorator(
  * Example:
  * ```ts
  * @WebsocketHandler('chat')
- * handleChat(@Connection conn: any) {
+ * handleChat(@Connection() conn: any) {
  *   conn.on('message', (msg) => {
  *     // Echo the message back
  *     conn.send(`Received: ${msg}`);
