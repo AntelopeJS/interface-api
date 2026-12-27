@@ -463,7 +463,7 @@ export const Connection = MakeParameterAndPropertyDecorator(
  * @param name Name of the parameter to extract
  * @param source Where to extract the parameter from:
  *   - 'query': URL query parameters (e.g., '/users?tag=js&tag=api' returns ['js', 'api'])
- *   - 'header': HTTP request headers with multiple values
+ *   - 'header': HTTP request headers, one value for each line that carries the header
  *
  * Example:
  * ```ts
@@ -489,10 +489,8 @@ export const MultiParameter = MakeParameterAndPropertyDecorator(
         switch (source) {
           case "query":
             return context.url.searchParams.getAll(name);
-          case "header": {
-            const val = context.rawRequest.headers[name.toLowerCase()];
-            return Array.isArray(val) ? val : val ? [val] : [];
-          }
+          case "header":
+            return context.rawRequest.headersDistinct[name.toLowerCase()] ?? [];
         }
       },
       { in: source, name, multiple: true },
