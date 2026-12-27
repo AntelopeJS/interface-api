@@ -114,8 +114,7 @@ function handlerSegment(
  * @param route Handler mode (prefix, handler, postfix, websocket), HTTP method,
  * endpoint location and handler priority, in that order; the location and the
  * priority are optional
- * @returns `{ id }`, an object because {@link Route} returns it as a method
- * decorator's property descriptor
+ * @returns `{ id }`, the ID of the registered route
  * @throws {TypeError} When the descriptor has no `value`, because the decorated
  * member is not a method
  * @throws {TypeError} When `target.constructor` is a class that

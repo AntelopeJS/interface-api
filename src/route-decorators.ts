@@ -31,7 +31,21 @@ type HandlerDecorator = <L extends string>(
  * @param location Endpoint location
  * @param priority Handler priority
  */
-export const Route = MakeMethodDecorator(ProcessCallback);
+export const Route = MakeMethodDecorator(
+  (
+    target,
+    key,
+    descriptor,
+    ...route: [
+      mode: RouteHandlerMode,
+      method: string,
+      location?: string,
+      priority?: HandlerPriority,
+    ]
+  ) => {
+    ProcessCallback(target, key, descriptor, ...route);
+  },
+);
 
 /**
  * DELETE endpoint (route) decorator.

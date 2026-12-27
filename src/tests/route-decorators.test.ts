@@ -1,6 +1,6 @@
 import assert from "node:assert";
 
-import { Controller, Get, getRegisteredRoutes } from "../index";
+import { Controller, Get, getRegisteredRoutes, Route } from "../index";
 
 function decorateAccessor() {
   class AccessorController extends Controller("/accessor") {
@@ -78,6 +78,20 @@ describe("Route decorators", () => {
         SlashRootController.prototype.slashControllerRoot.name,
       ),
       ["/"],
+    );
+  });
+
+  it("register each route of a method that stacks a decorator over @Route", () => {
+    class StackedController extends Controller("/stacked") {
+      @Get("read")
+      @Route("handler", "patch", "write")
+      stackedOverRoute() {
+        return "ok";
+      }
+    }
+    assert.deepStrictEqual(
+      registeredLocations(StackedController.prototype.stackedOverRoute.name),
+      ["/stacked/write", "/stacked/read"],
     );
   });
 
