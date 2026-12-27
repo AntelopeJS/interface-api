@@ -100,6 +100,35 @@ describe("HTTPResult response contract", () => {
     assert.equal(sent["Content-Type"], "application/json");
   });
 
+  it("Sends one Content-Type whatever the case of a header added under that name", () => {
+    const result = new LocalHTTPResult(200, { ok: true });
+    result.addHeader("content-type", "text/html");
+    const captured = createCapturedResponse();
+    const head = createCapturedResponse();
+
+    result.sendResponse(captured.response);
+    result.sendHeadResponse(head.response);
+
+    for (const { writeHead } of [captured, head]) {
+      const sent = Object.entries(writeHead.firstCall.args[1] ?? {}).filter(
+        ([name]) => name.toLowerCase() === "content-type",
+      );
+      assert.deepEqual(sent, [["Content-Type", "application/json"]]);
+    }
+  });
+
+  it("Removes a header whatever the case of the name it was added under", () => {
+    const result = new LocalHTTPResult();
+    result.addHeader("X-Rate-Limit", "100");
+    result.addHeader("X-Rate-Limit-Remaining", "99");
+
+    result.removeHeader("x-rate-limit");
+
+    assert.deepEqual(Object.keys(result.getHeaders()), [
+      "X-Rate-Limit-Remaining",
+    ]);
+  });
+
   it("Sends HEAD without a body and closes an attached stream", () => {
     const result = new LocalHTTPResult(204, { ignored: true });
     const stream = result.getWriteStream("text/event-stream", 206);

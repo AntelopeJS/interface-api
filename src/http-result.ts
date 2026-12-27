@@ -28,6 +28,15 @@ export type HTTPBody =
   | { readonly [key: string]: HTTPBody | undefined }
   | { toJSON(): HTTPBody };
 
+function deleteHeader(headers: OutgoingHttpHeaders, name: string) {
+  const lowerCaseName = name.toLowerCase();
+  for (const key of Object.keys(headers)) {
+    if (key.toLowerCase() === lowerCaseName) {
+      delete headers[key];
+    }
+  }
+}
+
 const HTTP_RESULT_BRAND = Symbol.for("@antelopejs/interface-api/HTTPResult");
 
 /**
@@ -166,11 +175,11 @@ export class HTTPResult {
   /**
    * Remove an additional header from the response.
    *
-   * @param name Header name
+   * @param name Header name, in any case
    */
   public removeHeader(name: string) {
     if (this.headers) {
-      delete this.headers[name];
+      deleteHeader(this.headers, name);
     }
   }
 
@@ -240,12 +249,7 @@ export class HTTPResult {
    */
   public sendHeadResponse(res: ServerResponse) {
     this.logServerError(res);
-    res
-      .writeHead(this.status, {
-        ...this.headers,
-        "Content-Type": this.contentType,
-      })
-      .end();
+    res.writeHead(this.status, this.outgoingHeaders()).end();
     if (this.stream) {
       this.stream.end();
     }
@@ -261,10 +265,7 @@ export class HTTPResult {
    */
   public sendResponse(res: ServerResponse, abortStream = false) {
     this.logServerError(res);
-    const headers: OutgoingHttpHeaders = {
-      ...this.headers,
-      "Content-Type": this.contentType,
-    };
+    const headers = this.outgoingHeaders();
     if (this.stream && !abortStream) {
       res.writeHead(this.status, headers);
       this.stream.pipe(res);
@@ -274,6 +275,13 @@ export class HTTPResult {
       headers["Content-Length"] = Buffer.byteLength(this.body);
     }
     res.writeHead(this.status, headers).end(this.body);
+  }
+
+  private outgoingHeaders(): OutgoingHttpHeaders {
+    const headers: OutgoingHttpHeaders = { ...this.headers };
+    deleteHeader(headers, "Content-Type");
+    headers["Content-Type"] = this.contentType;
+    return headers;
   }
 
   private hasUnframedBody(res: ServerResponse): boolean {
