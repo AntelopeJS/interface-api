@@ -1,3 +1,4 @@
+import { finished } from "node:stream";
 import type { IncomingMessage } from "node:http";
 
 import { HTTPResult } from "./http-result";
@@ -65,7 +66,7 @@ function createUnreadableError(request: IncomingMessage): Error {
 }
 
 function readRequestBody(
-  { rawRequest: request }: RequestContext,
+  { rawRequest: request, rawResponse: response }: RequestContext,
   state: RequestBodyState,
 ): Promise<Buffer> {
   const contentLength = Number(request.headers["content-length"]);
@@ -95,6 +96,7 @@ function readRequestBody(
       state.didExceed = true;
       cleanup();
       request.pause();
+      finished(response, () => request.resume());
       reject(createPayloadTooLargeResult());
     };
     const onEnd = () => {
