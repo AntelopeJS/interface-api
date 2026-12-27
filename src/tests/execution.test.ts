@@ -1,4 +1,5 @@
 import assert from "node:assert";
+import { get } from "node:http";
 import { PassThrough } from "node:stream";
 import { MakeParameterAndPropertyDecorator } from "@antelopejs/interface-core/decorators";
 import {
@@ -19,7 +20,7 @@ import {
   WriteStream,
 } from "../index";
 
-import { FetchTest, SpyMethod, spyOf } from "./fetch-test";
+import { FetchTest, SpyMethod, spyOf, URL_BASE } from "./fetch-test";
 import { isRequestContext } from "./request-context";
 
 const ConstantProvider = MakeParameterAndPropertyDecorator(
@@ -230,6 +231,25 @@ function parameterProviderTests(): void {
         "Parameter value",
       );
     },
+  });
+
+  it("MultiParameter (header) keeps each line of a repeated header", async () => {
+    await new Promise<void>((resolve, reject) => {
+      get(
+        `${URL_BASE}/execution/controller2/testProviderMultiParameterHeader`,
+        { headers: { key: ["a, b", "c"] } },
+        (response) => {
+          response.resume();
+          resolve();
+        },
+      ).on("error", reject);
+    });
+
+    const values: unknown = spyOf(
+      TestExecutionController2,
+      "testProviderMultiParameterHeader",
+    ).lastCall.args[0];
+    assert.deepEqual(values, ["a, b", "c"]);
   });
 
   FetchTest("MultiParameter (query)", {
