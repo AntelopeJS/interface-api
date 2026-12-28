@@ -1,5 +1,27 @@
 # Changelog
 
+## v0.5.0
+
+[compare changes](https://github.com/AntelopeJS/interface-api/compare/v0.4.2...v0.5.0)
+
+### 🩹 Fixes
+
+- Settle body reads, and correct header, @Route and inherited modifier handling ([#183](https://github.com/AntelopeJS/interface-api/pull/183))
+- **parameters:** Give @MultiParameter each line of a repeated header ([#184](https://github.com/AntelopeJS/interface-api/pull/184))
+- **http-result:** End a streamed answer when its client leaves ([#186](https://github.com/AntelopeJS/interface-api/pull/186))
+
+### ✅ Tests
+
+- Remove the tests that cannot fail or repeat another ([#185](https://github.com/AntelopeJS/interface-api/pull/185))
+
+#### ⚠️ Breaking Changes
+
+- **parameters:** Give @MultiParameter each line of a repeated header ([#184](https://github.com/AntelopeJS/interface-api/pull/184))
+
+### ❤️ Contributors
+
+- Antony Rizzitelli
+
 ## v0.4.2
 
 [compare changes](https://github.com/AntelopeJS/interface-api/compare/v0.4.1...v0.4.2)
