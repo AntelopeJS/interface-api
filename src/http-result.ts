@@ -1,4 +1,4 @@
-import { PassThrough } from "node:stream";
+import { PassThrough, pipeline } from "node:stream";
 import type { OutgoingHttpHeaders, ServerResponse } from "node:http";
 import { Logging } from "@antelopejs/interface-core/logging";
 
@@ -212,6 +212,7 @@ export class HTTPResult {
   public getWriteStream(type = "text/plain", status = 200): PassThrough {
     if (!this.stream) {
       this.stream = new PassThrough();
+      this.stream.on("error", () => {});
     }
     this.contentType = type;
     this.status = status;
@@ -251,7 +252,7 @@ export class HTTPResult {
     this.logServerError(res);
     res.writeHead(this.status, this.outgoingHeaders()).end();
     if (this.stream) {
-      this.stream.end();
+      this.stream.end().destroy();
     }
   }
 
@@ -268,7 +269,11 @@ export class HTTPResult {
     const headers = this.outgoingHeaders();
     if (this.stream && !abortStream) {
       res.writeHead(this.status, headers);
-      this.stream.pipe(res);
+      pipeline(this.stream, res, (error) => {
+        if (error && error.code !== "ERR_STREAM_PREMATURE_CLOSE") {
+          Logging.Error("Stream response failed:", error);
+        }
+      });
       return;
     }
     if (this.hasUnframedBody(res)) {
