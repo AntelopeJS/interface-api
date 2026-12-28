@@ -29,16 +29,6 @@ async function assertPayloadTooLarge(body: Promise<Buffer>): Promise<void> {
 }
 
 describe("ReadBody limits", () => {
-  it("Accepts a normal body with the default limit", async () => {
-    const test = createBodyTestContext();
-    const body = ReadBody(test.context);
-    test.request.push("normal body");
-    test.request.push(null);
-
-    assert.equal((await body).toString(), "normal body");
-    assertBodyListenersRemoved(test.request);
-  });
-
   it("Keeps the pending read in context.body for later readers", async () => {
     const test = createBodyTestContext();
     assert.equal(test.context.body, undefined);

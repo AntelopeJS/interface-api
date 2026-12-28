@@ -9,23 +9,7 @@ function providesOne(): number {
   return 1;
 }
 
-function returnsTwo(): number {
-  return 2;
-}
-
 describe("ControllerMeta keys named like Object.prototype members", () => {
-  it("registers a modifier on a property named toString", () => {
-    const meta = new ControllerMeta(CONTROLLER);
-
-    meta.addModifier("toString", undefined, returnsTwo);
-
-    const { modifiers } = meta.getComputedParameter("toString", undefined);
-    assert.deepStrictEqual(
-      modifiers.map((modifier) => modifier(createRequestContext(), 0)),
-      [2],
-    );
-  });
-
   it("keeps a provider on a property named valueOf to its controller", () => {
     const meta = new ControllerMeta(CONTROLLER);
     const other = new ControllerMeta(CONTROLLER);

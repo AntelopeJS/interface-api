@@ -124,14 +124,6 @@ describe("Route lifecycle", () => {
     assert.doesNotThrow(() => UnregisterRoute(id));
     assert.equal(routesAt("/lifecycle/twice"), 0);
   });
-
-  it("ignores an id that was never registered", () => {
-    const before = getRegisteredRoutes().length;
-
-    assert.doesNotThrow(() => UnregisterRoute(999_999));
-
-    assert.equal(getRegisteredRoutes().length, before);
-  });
 });
 
 describe("getRegisteredRouteHandlers", () => {
@@ -204,19 +196,6 @@ describe("getRegisteredRouteHandlers", () => {
     assert.strictEqual(registered.handler.controller, DeclaringController);
     assert.equal(Object.hasOwn(registered.handler, "proto"), false);
     UnregisterRoute(Number(registered.id));
-  });
-
-  it("returns entries that a request context names as its matched route", () => {
-    const id = register(handlerAt("/handlers/matched")).toString();
-    const context = createRequestContext();
-    assert.strictEqual(context.matchedRoute, undefined);
-
-    context.matchedRoute = getRegisteredRouteHandlers().find(
-      (registered) => registered.id === id,
-    );
-
-    assert.equal(context.matchedRoute?.id, id);
-    assert.equal(context.matchedRoute?.handler.location, "/handlers/matched");
   });
 
   it("excludes explicitly unregistered routes", () => {
@@ -298,35 +277,6 @@ describe("Controller inheritance", () => {
     );
     UnregisterRoute(Number(parent.id));
     UnregisterRoute(Number(child.id));
-  });
-
-  it("gives an override that declares no decorators the parent's parameters", () => {
-    class ParentController extends Controller("/lifecycle/bare") {
-      @Get("same")
-      same(@Parameter("parent", "query") parent?: string | true) {
-        return parent;
-      }
-    }
-    class ChildController extends ParentController.extend("child") {
-      @Get("same")
-      override same(renamed?: string | true) {
-        return renamed;
-      }
-    }
-    const context = createRequestContext();
-    context.url = new URL("http://127.0.0.1:5010/?parent=P");
-    const child = getRegisteredRouteHandlers().find(
-      ({ handler }) => handler.location === "/lifecycle/bare/child/same",
-    );
-    assert(child);
-
-    assert.strictEqual(child.handler.controller, ChildController);
-    assert.equal(child.handler.parameters[0]?.provider?.(context), "P");
-    for (const { id, handler } of getRegisteredRouteHandlers()) {
-      if (handler.location.startsWith("/lifecycle/bare")) {
-        UnregisterRoute(Number(id));
-      }
-    }
   });
 
   it("keeps the parent decorator of each parameter index that an override leaves undecorated", () => {

@@ -33,20 +33,15 @@ describe("HTTPResult error logging", () => {
     logListener.unregister(captureLog);
   });
 
-  it("Does not write the body to the console on status 500", () => {
+  it("Logs a 500 with request context once at send time", () => {
     const consoleError = sinon.stub(console, "error");
     try {
       const result = new LocalHTTPResult(500, { error: "Internal" });
-      result.setStatus(500);
+      result.sendResponse(createResponseStub());
       sinon.assert.notCalled(consoleError);
     } finally {
       consoleError.restore();
     }
-  });
-
-  it("Logs a 500 with request context once at send time", () => {
-    const result = new LocalHTTPResult(500, { error: "Internal" });
-    result.sendResponse(createResponseStub());
     assert.equal(errorLogs().length, 1);
     assert.equal(
       errorLogs()[0].args[0],

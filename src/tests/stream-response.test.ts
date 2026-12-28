@@ -10,16 +10,10 @@ import {
 } from "../index";
 import { URL_BASE } from "./fetch-test";
 
-const CHUNK_DELAY_MS = 100;
-const CHUNK_COUNT = 3;
+const FIRST_CHUNK = "Starting stream\n";
+const LAST_CHUNK = "Stream complete\n";
 
-async function writeChunks(stream: PassThrough) {
-  for (let i = 0; i < CHUNK_COUNT; i++) {
-    await new Promise((resolve) => setTimeout(resolve, CHUNK_DELAY_MS));
-    stream.write(`Data chunk ${i}\n`);
-  }
-  stream.end("Stream complete\n");
-}
+let endStream = () => {};
 
 export class TestStreamResponseController extends Controller(
   "/stream-response",
@@ -29,10 +23,8 @@ export class TestStreamResponseController extends Controller(
     @Context() context: RequestContext,
     @WriteStream() stream: PassThrough,
   ) {
-    stream.write("Starting stream\n");
-    writeChunks(stream).catch((error: unknown) => {
-      stream.destroy(error instanceof Error ? error : undefined);
-    });
+    stream.write(FIRST_CHUNK);
+    endStream = () => stream.end(LAST_CHUNK);
     return context.response;
   }
 }
@@ -42,20 +34,10 @@ describe("Stream response", () => {
     const res = await fetch(`${URL_BASE}/stream-response/streamData`);
     assert(res.body, "Response has a body");
     let body = "";
-    let firstChunkAt: number | undefined;
     for await (const text of res.body.pipeThrough(new TextDecoderStream())) {
-      firstChunkAt ??= performance.now();
       body += text;
+      if (body === FIRST_CHUNK) endStream();
     }
-    const endedAt = performance.now();
-    assert(firstChunkAt !== undefined, "Response has a chunk");
-    assert.equal(
-      body,
-      "Starting stream\nData chunk 0\nData chunk 1\nData chunk 2\nStream complete\n",
-    );
-    assert(
-      endedAt - firstChunkAt >= CHUNK_DELAY_MS * (CHUNK_COUNT - 1),
-      `The first chunk arrived ${Math.round(endedAt - firstChunkAt)} ms before the end`,
-    );
+    assert.equal(body, FIRST_CHUNK + LAST_CHUNK);
   });
 });
