@@ -214,25 +214,6 @@ function parameterProviderTests(): void {
     },
   });
 
-  FetchTest("MultiParameter (header)", {
-    route: "/execution/controller2/testProviderMultiParameterHeader",
-    method: "GET",
-    status: 200,
-    prepare(init) {
-      init.headers = { key: ["Ok 1", "Ok 2"] };
-    },
-    postCheck() {
-      assert.equal(
-        spyOf(
-          TestExecutionController2,
-          "testProviderMultiParameterHeader",
-        ).lastCall.args[0].toString(),
-        ["Ok 1", "Ok 2"].toString(),
-        "Parameter value",
-      );
-    },
-  });
-
   it("MultiParameter (header) keeps each line of a repeated header", async () => {
     await new Promise<void>((resolve, reject) => {
       get(
@@ -258,14 +239,11 @@ function parameterProviderTests(): void {
     method: "GET",
     status: 200,
     postCheck() {
-      assert.equal(
-        spyOf(
-          TestExecutionController2,
-          "testProviderMultiParameterQuery",
-        ).lastCall.args[0].toString(),
-        ["Ok1", "Ok2"].toString(),
-        "Parameter value",
-      );
+      const values: unknown = spyOf(
+        TestExecutionController2,
+        "testProviderMultiParameterQuery",
+      ).lastCall.args[0];
+      assert.deepEqual(values, ["Ok1", "Ok2"]);
     },
   });
 }

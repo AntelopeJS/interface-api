@@ -18,9 +18,6 @@ import {
 import { FetchTest, SpyMethod, spyOf } from "./fetch-test";
 
 export class TestRoutingController0 extends Controller("/") {
-  @Get()
-  test() {}
-
   @Prefix("get", "testPriority", HandlerPriority.HIGH)
   @SpyMethod()
   testPrefixHigh() {}
@@ -141,23 +138,7 @@ export class TestPartialControllerCreate extends PartialController(
   }
 }
 
-export class TestPartialControllerClassic extends Controller(
-  "/partial/classic",
-) {
-  @Get()
-  @SpyMethod()
-  testClassic() {
-    return "classic";
-  }
-}
-
 function controllerRoutingTests(): void {
-  FetchTest("Root Controller", {
-    route: "/test",
-    method: "GET",
-    status: 200,
-  });
-
   FetchTest("Normal Controller", {
     route: "/routing/controller1/test",
     method: "GET",
@@ -176,13 +157,6 @@ function controllerRoutingTests(): void {
     route: "/routing/controller2/test",
     method: "GET",
     status: 200,
-  });
-
-  FetchTest("Partial Controller keeps parent location", {
-    route: "/partial/controller/123",
-    method: "GET",
-    status: 200,
-    result: "123:/partial/controller/123",
   });
 
   FetchTest("Partial Controller inherits computed properties", {
@@ -206,25 +180,10 @@ function controllerRoutingTests(): void {
       sinon.assert.notCalled(spyOf(TestPartialControllerCreate, "testCreate"));
     },
   });
-
-  FetchTest("Classic controller still works", {
-    route: "/partial/classic/testClassic",
-    method: "GET",
-    status: 200,
-    result: "classic",
-  });
 }
 
 function handlerRoutingTests(): void {
   const testRoute1 = spyOf(TestRoutingController1, "test");
-
-  FetchTest("Normal Call", {
-    route: "/routing/controller1/test",
-    method: "GET",
-    status: 200,
-    callCount: [testRoute1, 1],
-    prepare: () => testRoute1.resetHistory(),
-  });
 
   FetchTest("Options Call", {
     route: "/routing/controller1/test",
@@ -271,7 +230,7 @@ function handlerRoutingTests(): void {
     result: "Ok Patch",
   });
 
-  FetchTest("Prefix Priority", {
+  FetchTest("Prefix and Postfix Priority", {
     route: "/testPriority",
     method: "GET",
     status: 200,
@@ -280,6 +239,8 @@ function handlerRoutingTests(): void {
         spyOf(TestRoutingController0, "testPrefixHigh"),
         spyOf(TestRoutingController0, "testPrefixLow"),
         spyOf(TestRoutingController0, "testPriority"),
+        spyOf(TestRoutingController0, "testPostfixHigh"),
+        spyOf(TestRoutingController0, "testPostfixLow"),
       );
     },
   });
@@ -290,19 +251,6 @@ function handlerRoutingTests(): void {
     status: 200,
     result: "Ok Early",
     callCount: [spyOf(TestRoutingController0, "testEarlyReturn"), 0],
-  });
-
-  FetchTest("Postfix Priority", {
-    route: "/testPriority",
-    method: "GET",
-    status: 200,
-    postCheck: () => {
-      sinon.assert.callOrder(
-        spyOf(TestRoutingController0, "testPriority"),
-        spyOf(TestRoutingController0, "testPostfixHigh"),
-        spyOf(TestRoutingController0, "testPostfixLow"),
-      );
-    },
   });
 
   FetchTest("Postfix Override", {

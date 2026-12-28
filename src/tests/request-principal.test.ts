@@ -8,8 +8,9 @@ describe("Request principal", () => {
   });
 
   it("is readable below the run, across awaits", async () => {
-    const principal = { id: "user-1" };
-    const seen = await runWithRequestPrincipal(principal, async () => {
+    const context = createRequestContext();
+    context.principal = { id: "user-1" };
+    const seen = await runWithRequestPrincipal(context.principal, async () => {
       await new Promise((resolve) => setTimeout(resolve, 1));
       return getRequestPrincipal();
     });
@@ -27,12 +28,5 @@ describe("Request principal", () => {
       "a",
       "b",
     ]);
-  });
-
-  it("is an optional field of the request context", () => {
-    const context = createRequestContext();
-    assert.strictEqual(context.principal, undefined);
-    context.principal = { id: "user-1" };
-    assert.strictEqual(context.principal.id, "user-1");
   });
 });

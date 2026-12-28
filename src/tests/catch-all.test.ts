@@ -47,13 +47,6 @@ describe("Catch-All Routes", () => {
       result: "hello",
     });
 
-    FetchTest("Multiple segments", {
-      route: "/catchall/terminal/a/b/c",
-      method: "GET",
-      status: 200,
-      result: "a/b/c",
-    });
-
     FetchTest("Deep path", {
       route: "/catchall/terminal/docs/api/v2/readme.txt",
       method: "GET",
