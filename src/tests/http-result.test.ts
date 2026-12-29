@@ -158,6 +158,22 @@ describe("HTTPResult response contract", () => {
   });
 });
 
+describe("HTTPResult header store", () => {
+  it("Initializes one mutable headers store shared by getHeaders and addHeader", () => {
+    class CustomResult extends LocalHTTPResult {}
+
+    for (const result of [new LocalHTTPResult(), new CustomResult()]) {
+      const headers = result.getHeaders();
+      assert.deepEqual(headers, {});
+      assert.strictEqual(result.getHeaders(), headers);
+
+      result.addHeader("X-Header", "value");
+      assert.strictEqual(result.peekHeaders(), headers);
+      assert.equal(headers["X-Header"], "value");
+    }
+  });
+});
+
 interface Received {
   status: number;
   contentLength: string | null;

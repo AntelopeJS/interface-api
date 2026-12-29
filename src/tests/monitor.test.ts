@@ -2,7 +2,6 @@ import WebSocket from "ws";
 import assert from "node:assert";
 import sinon from "sinon";
 import {
-  Connection,
   Context,
   Controller,
   Get,
@@ -91,9 +90,7 @@ export class TestMonitorController1 extends Controller("/monitor/controller1") {
   testMonitorPriorityLow() {}
 
   @WebsocketHandler("wsSuccess")
-  testWebsocketSuccess(@Connection() connection: WebSocket) {
-    connection.on("message", () => undefined);
-  }
+  testWebsocketSuccess() {}
 
   @Monitor("get", "wsSuccess")
   @SpyMethod()
@@ -112,12 +109,8 @@ export class TestMonitorController1 extends Controller("/monitor/controller1") {
 function responseIsolationTests(): void {
   FetchTest("Monitor cannot mutate response", {
     route: "/monitor/controller1/immutableResponse",
-    method: "GET",
     status: 200,
     result: "Immutable Response",
-    prepare() {
-      spyOf(TestMonitorController1, "testMonitorMutateResponse").resetHistory();
-    },
     postCheck(res) {
       sinon.assert.calledOnce(
         spyOf(TestMonitorController1, "testMonitorMutateResponse"),
@@ -137,15 +130,8 @@ function responseIsolationTests(): void {
 
   FetchTest("Monitor throw does not change response", {
     route: "/monitor/controller1/throwingMonitor",
-    method: "GET",
     status: 200,
     result: "Stable Response",
-    prepare() {
-      spyOf(
-        TestMonitorController1,
-        "testThrowingMonitorObserver",
-      ).resetHistory();
-    },
     postCheck() {
       sinon.assert.calledOnce(
         spyOf(TestMonitorController1, "testThrowingMonitorObserver"),
@@ -157,7 +143,6 @@ function responseIsolationTests(): void {
 function websocketMonitorTests(): void {
   it("Runs on websocket upgrade success", async () => {
     const spy = spyOf(TestMonitorController1, "testMonitorWebsocketSuccess");
-    spy.resetHistory();
 
     const ws = new WebSocket(`${URL_BASE}/monitor/controller1/wsSuccess`);
     await new Promise<void>((resolve, reject) => {
@@ -181,13 +166,11 @@ function websocketMonitorTests(): void {
 
   it("Runs on websocket upgrade error", async () => {
     const spy = spyOf(TestMonitorController1, "testMonitorWebsocketError");
-    spy.resetHistory();
 
     const ws = new WebSocket(`${URL_BASE}/monitor/controller1/wsError`);
     await new Promise<void>((resolve) => {
       ws.on("close", () => resolve());
       ws.on("error", () => resolve());
-      ws.on("open", () => undefined);
     });
 
     await new Promise((resolve) => setTimeout(resolve, 10));
@@ -209,12 +192,8 @@ function websocketMonitorTests(): void {
 describe("Monitor", () => {
   FetchTest("Runs after successful handler", {
     route: "/monitor/controller1/success",
-    method: "GET",
     status: 200,
     result: "Ok Monitor",
-    prepare() {
-      spyOf(TestMonitorController1, "testMonitorSuccess").resetHistory();
-    },
     postCheck() {
       const spy = spyOf(TestMonitorController1, "testMonitorSuccess");
       sinon.assert.calledOnce(spy);
@@ -230,12 +209,8 @@ describe("Monitor", () => {
 
   FetchTest("Runs after handler throw", {
     route: "/monitor/controller1/error",
-    method: "GET",
     status: 500,
     result: monitorHandlerErrorMessage,
-    prepare() {
-      spyOf(TestMonitorController1, "testMonitorError").resetHistory();
-    },
     postCheck() {
       const spy = spyOf(TestMonitorController1, "testMonitorError");
       sinon.assert.calledOnce(spy);
@@ -255,12 +230,8 @@ describe("Monitor", () => {
 
   FetchTest("Ignores monitor return value", {
     route: "/monitor/controller1/ignoreReturn",
-    method: "GET",
     status: 200,
     result: "Handler Response",
-    prepare() {
-      spyOf(TestMonitorController1, "testMonitorIgnoredReturn").resetHistory();
-    },
     postCheck() {
       sinon.assert.calledOnce(
         spyOf(TestMonitorController1, "testMonitorIgnoredReturn"),
@@ -272,17 +243,8 @@ describe("Monitor", () => {
 
   FetchTest("Multiple monitors run by priority", {
     route: "/monitor/controller1/priority",
-    method: "GET",
     status: 200,
     result: "Priority Response",
-    prepare() {
-      spyOf(
-        TestMonitorController1,
-        "testMonitorPriorityHandler",
-      ).resetHistory();
-      spyOf(TestMonitorController1, "testMonitorPriorityHigh").resetHistory();
-      spyOf(TestMonitorController1, "testMonitorPriorityLow").resetHistory();
-    },
     postCheck() {
       sinon.assert.callOrder(
         spyOf(TestMonitorController1, "testMonitorPriorityHandler"),

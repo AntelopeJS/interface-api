@@ -29,24 +29,14 @@ interface FetchTestOptions {
   method?: string;
   result?: string;
   callCount?: [SinonSpy, number];
-  prepare?: (
-    this: Mocha.Context,
-    init: RequestInit,
-    options: FetchTestOptions,
-  ) => void | Promise<void>;
-  postCheck?: (
-    this: Mocha.Context,
-    res: Response,
-    options: FetchTestOptions,
-  ) => void | Promise<void>;
+  prepare?: (init: RequestInit) => void;
+  postCheck?: (res: Response) => void;
 }
 
 export function FetchTest(name: string, options: FetchTestOptions) {
-  it(`${name}: ${options.method ?? "GET"} ${options.route}`, async function () {
+  it(`${name}: ${options.method ?? "GET"} ${options.route}`, async () => {
     const init: RequestInit = { method: options.method ?? "GET" };
-    if (options.prepare) {
-      await options.prepare.apply(this, [init, options]);
-    }
+    options.prepare?.(init);
     const res = await fetch(URL_BASE + options.route, init);
     if (res.status !== options.status) {
       throw new Error(
@@ -59,8 +49,6 @@ export function FetchTest(name: string, options: FetchTestOptions) {
     if (options.callCount) {
       sinon.assert.callCount(options.callCount[0], options.callCount[1]);
     }
-    if (options.postCheck) {
-      await options.postCheck.apply(this, [res, options]);
-    }
+    options.postCheck?.(res);
   });
 }

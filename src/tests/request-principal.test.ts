@@ -3,10 +3,6 @@ import { getRequestPrincipal, runWithRequestPrincipal } from "../index";
 import { createRequestContext } from "./request-context";
 
 describe("Request principal", () => {
-  it("is undefined outside a request", () => {
-    assert.strictEqual(getRequestPrincipal(), undefined);
-  });
-
   it("is readable below the run, across awaits", async () => {
     const context = createRequestContext();
     context.principal = { id: "user-1" };

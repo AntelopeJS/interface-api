@@ -35,15 +35,8 @@ export class TestExecutionController1 extends Controller(
   declare prop: string;
 
   @Get()
-  @SpyMethod()
   testProperty() {
     return this.prop;
-  }
-
-  @Get()
-  @SpyMethod()
-  testParameter(@ConstantProvider("Ok") param: string) {
-    return param;
   }
 }
 
@@ -59,18 +52,21 @@ export class TestExecutionController2 extends Controller(
   testProviderRawBody(@RawBody() _body: Buffer) {}
 
   @Get("testProviderParameterParam/:key")
-  @SpyMethod()
-  testProviderParameterParam(@Parameter("key", "param") _param: string) {}
+  testProviderParameterParam(@Parameter("key", "param") param: string) {
+    return param;
+  }
 
   @Get()
-  @SpyMethod()
-  testProviderParameterHeader(@Parameter("key", "header") _param: string) {}
+  testProviderParameterHeader(@Parameter("key", "header") param: string) {
+    return param;
+  }
 
   @Get()
-  @SpyMethod()
   testProviderParameterQuery(
-    @Parameter("key", "query") _param: string | true | undefined,
-  ) {}
+    @Parameter("key", "query") param: string | true | undefined,
+  ) {
+    return param;
+  }
 
   @Get()
   @SpyMethod()
@@ -79,10 +75,11 @@ export class TestExecutionController2 extends Controller(
   ) {}
 
   @Get()
-  @SpyMethod()
   testProviderMultiParameterQuery(
-    @MultiParameter("key", "query") _params: string[],
-  ) {}
+    @MultiParameter("key", "query") params: string[],
+  ) {
+    return params;
+  }
 
   @Get()
   @SpyMethod()
@@ -101,42 +98,28 @@ export class TestExecutionController2 extends Controller(
   testProviderResultPostfix(@Result() _res: string) {}
 
   @Get()
-  @SpyMethod()
   testModifierTransform(
     @ConstantProvider("O")
     @Transform((_ctx, val) => `${String(val)}k`)
-    _param: string,
-  ) {}
+    param: string,
+  ) {
+    return param;
+  }
 }
 
 export class TestExecutionController3 extends Controller(
   "/execution/controller3",
 ) {
   @Get()
-  test() {
-    return new HTTPResult();
-  }
-
-  @Get()
-  testThrow() {
-    throw new HTTPResult();
-  }
-
-  @Get()
-  testStatus() {
-    return new HTTPResult(201);
-  }
-
-  @Get()
-  testHeader() {
-    const res = new HTTPResult(200);
+  testReturned() {
+    const res = new HTTPResult(201, "Ok", "text/plain");
     res.addHeader("key", "Ok");
     return res;
   }
 
   @Get()
-  testBody() {
-    return new HTTPResult(200, "Ok", "text/plain");
+  testThrow() {
+    throw new HTTPResult();
   }
 
   @Postfix("get", "testConsistency")
@@ -158,7 +141,6 @@ export class TestExecutionController3 extends Controller(
   }
 
   @Get()
-  @SpyMethod()
   async testControllerInstance(@Context() ctx: RequestContext) {
     const controller1 = await GetControllerInstance(
       TestExecutionController1,
@@ -171,47 +153,23 @@ export class TestExecutionController3 extends Controller(
 function parameterProviderTests(): void {
   FetchTest("Parameter (param)", {
     route: "/execution/controller2/testProviderParameterParam/Ok",
-    method: "GET",
     status: 200,
-    postCheck() {
-      assert.equal(
-        spyOf(TestExecutionController2, "testProviderParameterParam").lastCall
-          .args[0],
-        "Ok",
-        "Parameter value",
-      );
-    },
+    result: "Ok",
   });
 
   FetchTest("Parameter (header)", {
     route: "/execution/controller2/testProviderParameterHeader",
-    method: "GET",
     status: 200,
     prepare(init) {
       init.headers = { key: "Ok" };
     },
-    postCheck() {
-      assert.equal(
-        spyOf(TestExecutionController2, "testProviderParameterHeader").lastCall
-          .args[0],
-        "Ok",
-        "Parameter value",
-      );
-    },
+    result: "Ok",
   });
 
   FetchTest("Parameter (query)", {
     route: "/execution/controller2/testProviderParameterQuery?key=Ok",
-    method: "GET",
     status: 200,
-    postCheck() {
-      assert.equal(
-        spyOf(TestExecutionController2, "testProviderParameterQuery").lastCall
-          .args[0],
-        "Ok",
-        "Parameter value",
-      );
-    },
+    result: "Ok",
   });
 
   it("MultiParameter (header) keeps each line of a repeated header", async () => {
@@ -236,56 +194,28 @@ function parameterProviderTests(): void {
   FetchTest("MultiParameter (query)", {
     route:
       "/execution/controller2/testProviderMultiParameterQuery?key=Ok1&key=Ok2",
-    method: "GET",
     status: 200,
-    postCheck() {
-      const values: unknown = spyOf(
-        TestExecutionController2,
-        "testProviderMultiParameterQuery",
-      ).lastCall.args[0];
-      assert.deepEqual(values, ["Ok1", "Ok2"]);
-    },
+    result: '["Ok1","Ok2"]',
   });
 }
 
 function httpResultTests(): void {
-  FetchTest("Normal Return", {
-    route: "/execution/controller3/test",
-    method: "GET",
-    status: 200,
-  });
-
-  FetchTest("Throw", {
-    route: "/execution/controller3/testThrow",
-    method: "GET",
-    status: 200,
-  });
-
-  FetchTest("Status", {
-    route: "/execution/controller3/testStatus",
-    method: "GET",
+  FetchTest("Returned HTTPResult", {
+    route: "/execution/controller3/testReturned",
     status: 201,
-  });
-
-  FetchTest("Header", {
-    route: "/execution/controller3/testHeader",
-    method: "GET",
-    status: 200,
+    result: "Ok",
     postCheck(res) {
       assert.equal(res.headers.get("key"), "Ok", "Header value");
     },
   });
 
-  FetchTest("Body", {
-    route: "/execution/controller3/testBody",
-    method: "GET",
+  FetchTest("Throw", {
+    route: "/execution/controller3/testThrow",
     status: 200,
-    result: "Ok",
   });
 
   FetchTest("Prefix/Postfix Consistency", {
     route: "/execution/controller3/testConsistency",
-    method: "GET",
     status: 200,
     result: "Ok",
     postCheck(res) {
@@ -299,21 +229,12 @@ function httpResultTests(): void {
 describe("Execution", () => {
   FetchTest("Property Access", {
     route: "/execution/controller1/testProperty",
-    method: "GET",
-    status: 200,
-    result: "Ok",
-  });
-
-  FetchTest("Parameter Access", {
-    route: "/execution/controller1/testParameter",
-    method: "GET",
     status: 200,
     result: "Ok",
   });
 
   FetchTest("GetControllerInstance", {
     route: "/execution/controller3/testControllerInstance",
-    method: "GET",
     status: 200,
     result: "Ok",
   });
@@ -321,7 +242,6 @@ describe("Execution", () => {
   describe("Providers", () => {
     FetchTest("Context", {
       route: "/execution/controller2/testProviderContext",
-      method: "GET",
       status: 200,
       postCheck() {
         const res: unknown = spyOf(
@@ -359,7 +279,6 @@ describe("Execution", () => {
 
     FetchTest("Result", {
       route: "/execution/controller2/testProviderResult",
-      method: "GET",
       status: 200,
       postCheck() {
         const res: unknown = spyOf(
@@ -373,7 +292,6 @@ describe("Execution", () => {
 
     FetchTest("WriteStream", {
       route: "/execution/controller2/testProviderWriteStream",
-      method: "Get",
       status: 200,
       result: "Ok",
       postCheck() {
@@ -389,16 +307,8 @@ describe("Execution", () => {
   describe("Modifiers", () => {
     FetchTest("Transform", {
       route: "/execution/controller2/testModifierTransform",
-      method: "GET",
       status: 200,
-      postCheck() {
-        assert.equal(
-          spyOf(TestExecutionController2, "testModifierTransform").lastCall
-            .args[0],
-          "Ok",
-          "Parameter value",
-        );
-      },
+      result: "Ok",
     });
   });
 

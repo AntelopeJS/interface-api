@@ -22,13 +22,13 @@ function handlersUnder(location: string) {
 }
 
 describe("@Connection handler modes", () => {
-  it("refuses a @Get handler and registers nothing", () => {
+  it("refuses a @Get handler with @Connection and registers nothing", () => {
     assert.throws(
       () => {
         class Chat extends Controller(`${ROOT}/get`) {
           @Get("")
-          plain(@Connection() connection: WebSocket) {
-            return { connection };
+          plain(flag = false, @Connection() connection?: WebSocket) {
+            return [flag, connection];
           }
         }
         return Chat;
@@ -36,7 +36,7 @@ describe("@Connection handler modes", () => {
       {
         name: "TypeError",
         message:
-          "@Connection applies in websocket and monitor mode; parameter 0 of Chat.plain, declared on it or on a parent controller's method of that name, registers in handler mode",
+          "@Connection applies in websocket and monitor mode; parameter 1 of Chat.plain, declared on it or on a parent controller's method of that name, registers in handler mode",
       },
     );
     assert.deepEqual(handlersUnder(`${ROOT}/get`), []);
@@ -78,19 +78,6 @@ describe("@Connection handler modes", () => {
       [["monitor", Watch.name]],
     );
     registered.forEach(({ id }) => UnregisterRoute(Number(id)));
-  });
-
-  it("refuses @Connection after a default-valued parameter of a @Get handler", () => {
-    assert.throws(() => {
-      class Flagged extends Controller(`${ROOT}/flagged`) {
-        @Get("")
-        open(flag = false, @Connection() connection?: WebSocket) {
-          return [flag, connection];
-        }
-      }
-      return Flagged;
-    }, /parameter 1 of Flagged\.open, .* registers in handler mode/);
-    assert.deepEqual(handlersUnder(`${ROOT}/flagged`), []);
   });
 
   it("refuses a child @Get override that inherits the parent's @Connection", () => {

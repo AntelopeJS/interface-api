@@ -18,7 +18,6 @@
     }
   },
   "npm": {
-    "publish": true,
     "skipChecks": true
   }
 }

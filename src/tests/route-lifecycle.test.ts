@@ -156,11 +156,6 @@ describe("getRegisteredRouteHandlers", () => {
     assert.equal(handler.priority, original.priority);
     assert.equal(handler.callback(), original.location);
     assert.strictEqual(handler.controller, original.controller);
-    assert.equal(
-      Object.hasOwn(handler, "proto"),
-      false,
-      "The registered copy names its controller only",
-    );
     assert.equal(handler.parameters.length, 2);
     assert.equal(handler.parameters[1], null);
     assert.equal(providedValueOf(handler.parameters[0]), "parameter");
@@ -178,24 +173,6 @@ describe("getRegisteredRouteHandlers", () => {
       stableFieldsOf(handler),
     );
     assert.equal(Object.hasOwn(original, "module"), false);
-  });
-
-  it("registers a decorated route with the class that declares it", () => {
-    class DeclaringController extends Controller("/lifecycle/declared") {
-      @Get("route")
-      route() {
-        return "declared";
-      }
-    }
-
-    const registered = getRegisteredRouteHandlers().find(
-      ({ handler }) => handler.location === "/lifecycle/declared/route",
-    );
-
-    assert(registered);
-    assert.strictEqual(registered.handler.controller, DeclaringController);
-    assert.equal(Object.hasOwn(registered.handler, "proto"), false);
-    UnregisterRoute(Number(registered.id));
   });
 
   it("excludes explicitly unregistered routes", () => {

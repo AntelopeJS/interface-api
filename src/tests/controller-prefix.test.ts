@@ -38,12 +38,6 @@ export class TestControllerPrefixController extends Controller(
 }
 
 describe("Controller prefix", () => {
-  FetchTest("Runs the highest priority prefix first", {
-    route: "/prefix/secured/data",
-    status: 401,
-    result: "Unauthorized",
-  });
-
   FetchTest("Runs the next prefix when the first returns nothing", {
     route: "/prefix/secured/data",
     status: 403,

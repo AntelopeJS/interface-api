@@ -38,7 +38,6 @@ export class TestRequestSlotController extends Controller("/request-slot") {
 describe("Request slot", () => {
   FetchTest("Provider reads the slot a prefix handler set", {
     route: "/request-slot/testTenant?tenant=acme",
-    method: "GET",
     status: 200,
     result: "acme",
   });
