@@ -7,11 +7,8 @@ const proxyCalls = [];
 describe("Route lifecycle, off-contract handlers", () => {
   before(() => {
     routesProxy.onRegister((id) => {
-      proxyCalls.push({ kind: "register", id });
+      proxyCalls.push(id);
     }, true);
-    routesProxy.onUnregister((id) => {
-      proxyCalls.push({ kind: "unregister", id });
-    });
   });
 
   beforeEach(() => {

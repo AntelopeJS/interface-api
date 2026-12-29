@@ -2,7 +2,6 @@ import { defineConfig } from "@antelopejs/interface-core/config";
 
 export default defineConfig({
   name: "interface-api-test",
-  cacheFolder: ".antelope/cache",
   modules: {
     api: {
       source: { type: "local", path: "node_modules/@antelopejs/api" },

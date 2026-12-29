@@ -121,15 +121,6 @@ export class RoutesProxy extends RegisteringProxy<
     routesList.delete(id);
     super.unregister(id);
   }
-
-  override unregisterModule(mod: string) {
-    for (const [id, handler] of routesList) {
-      if (handler.module === mod) {
-        routesList.delete(id);
-      }
-    }
-    super.unregisterModule(mod);
-  }
 }
 
 /**

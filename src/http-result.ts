@@ -155,13 +155,6 @@ export class HTTPResult {
     return this.contentType;
   }
 
-  private getMutableHeaders(): Record<string, string> {
-    if (!this.headers) {
-      this.headers = {};
-    }
-    return this.headers;
-  }
-
   /**
    * Add an additional header to the response.
    *
@@ -169,7 +162,7 @@ export class HTTPResult {
    * @param value Header value
    */
   public addHeader(name: string, value: string) {
-    this.getMutableHeaders()[name] = value;
+    this.getHeaders()[name] = value;
   }
 
   /**
@@ -189,7 +182,10 @@ export class HTTPResult {
    * @returns Headers object
    */
   public getHeaders(): Record<string, string> {
-    return this.getMutableHeaders();
+    if (!this.headers) {
+      this.headers = {};
+    }
+    return this.headers;
   }
 
   /**

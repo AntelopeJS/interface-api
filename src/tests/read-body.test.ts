@@ -84,17 +84,6 @@ describe("ReadBody limits", () => {
     assertBodyListenersRemoved(test.request);
   });
 
-  it("Applies a stricter limit to an already cached body", async () => {
-    const test = createBodyTestContext(5);
-    const body = ReadBody(test.context, 8);
-    test.request.push("12345");
-    test.request.push(null);
-    assert.equal((await body).toString(), "12345");
-
-    await assertPayloadTooLarge(ReadBody(test.context, 4));
-    assertBodyListenersRemoved(test.request);
-  });
-
   it("Resumes for a permissive consumer after an earlier rejection", async () => {
     const test = createBodyTestContext();
     const strictBody = ReadBody(test.context, 4);

@@ -39,7 +39,6 @@ export class TestRoutingController0 extends Controller("/") {
   testPostfixLow() {}
 
   @Prefix("get", "testEarlyReturn")
-  @SpyMethod()
   testPrefixEarlyReturn() {
     return "Ok Early";
   }
@@ -57,7 +56,6 @@ export class TestRoutingController0 extends Controller("/") {
   }
 
   @Postfix("get", "testOverride")
-  @SpyMethod()
   testPostfixOverride() {
     return "Ok Override";
   }
@@ -71,25 +69,21 @@ export class TestRoutingController1 extends Controller("/routing/controller1") {
   }
 
   @Post("test")
-  @SpyMethod()
   testPost() {
     return "Ok Post";
   }
 
   @Put("test")
-  @SpyMethod()
   testPut() {
     return "Ok Put";
   }
 
   @Delete("test")
-  @SpyMethod()
   testDelete() {
     return "Ok Delete";
   }
 
   @Route("handler", "patch", "test")
-  @SpyMethod()
   testCustom() {
     return "Ok Patch";
   }
@@ -141,21 +135,18 @@ export class TestPartialControllerCreate extends PartialController(
 function controllerRoutingTests(): void {
   FetchTest("Normal Controller", {
     route: "/routing/controller1/test",
-    method: "GET",
     status: 200,
     result: "Ok",
   });
 
   FetchTest("Extended Controller", {
     route: "/routing/controller1/explicit/test",
-    method: "GET",
     status: 200,
     result: "Ok 2",
   });
 
   FetchTest("Redundant Slash Controller", {
     route: "/routing/controller2/test",
-    method: "GET",
     status: 200,
   });
 
@@ -168,7 +159,6 @@ function controllerRoutingTests(): void {
 
   FetchTest("Multiple partial controllers can coexist", {
     route: "/partial/controller/hello",
-    method: "GET",
     status: 200,
     result: "hello:/partial/controller/hello",
     prepare() {
@@ -232,7 +222,6 @@ function handlerRoutingTests(): void {
 
   FetchTest("Prefix and Postfix Priority", {
     route: "/testPriority",
-    method: "GET",
     status: 200,
     postCheck: () => {
       sinon.assert.callOrder(
@@ -247,7 +236,6 @@ function handlerRoutingTests(): void {
 
   FetchTest("Prefix Early Return", {
     route: "/testEarlyReturn",
-    method: "GET",
     status: 200,
     result: "Ok Early",
     callCount: [spyOf(TestRoutingController0, "testEarlyReturn"), 0],
@@ -255,7 +243,6 @@ function handlerRoutingTests(): void {
 
   FetchTest("Postfix Override", {
     route: "/testOverride",
-    method: "GET",
     status: 200,
     result: "Ok Override",
     callCount: [spyOf(TestRoutingController0, "testOverride"), 1],
